@@ -1,11 +1,11 @@
 'use client'
 
-import Login from "@/components/Login";
+import HomePage from "@/components/LandingPage";
 import React from 'react'
 
 const Home = () => {
   return (
-    <Login/>
+    <HomePage/>
   )
 }
 
