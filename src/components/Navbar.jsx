@@ -8,7 +8,7 @@ function Navbar() {
         <span className="text-lg font-bold text-pink-600">VAB</span>
       </div>
       <div className="hidden md:flex space-x-6 text-sm font-medium text-gray-600">
-        <Link href="/" className="hover:text-pink-500">
+        <Link href="/login" className="hover:text-pink-500">
           Login
         </Link>
         <Link href="/register" className="hover:text-pink-500">

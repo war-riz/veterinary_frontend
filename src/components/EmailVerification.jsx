@@ -43,8 +43,8 @@ function EmailVerification() {
       }));
       // Redirect to login after 3 seconds
       setTimeout(() => {
-        router.push('/');
-      }, 3000);
+        router.push('/login');
+      }, 2000);
     } catch (error) {
       setVerificationState(prev => ({
         ...prev,
@@ -262,7 +262,7 @@ function EmailVerification() {
             className="mt-6 pt-4 border-t"
           >
             <p className="text-sm text-gray-500">
-              <Link href="/" className="text-blue-600 hover:underline mr-4">
+              <Link href="/login" className="text-blue-600 hover:underline mr-4">
                 Back to Login
               </Link>
               {!verificationState.success && (

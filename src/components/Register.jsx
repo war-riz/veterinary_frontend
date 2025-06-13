@@ -4,11 +4,11 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import AuthInput from "./AuthInput";
 import Link from "next/link";
-import useAuth from "../hooks/useAuth";
+import { useAuthContext } from "./AuthProvider";
 import { getFieldErrors, formatPhoneNumber } from "../utils/validation";
 
 function Register() {
-  const { register, registerState } = useAuth();
+  const { register, registerState } = useAuthContext();
   const [form, setForm] = useState({
     full_name: '',
     email: '',
@@ -20,6 +20,7 @@ function Register() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // Real-time validation
   useEffect(() => {
@@ -125,7 +126,7 @@ const handleInputChange = (field, value) => {
               <p className="text-blue-700 text-sm mb-2">
                 We've sent a verification email to:
               </p>
-              <p className="font-mono text-sm bg-white px-3 py-2 rounded border">
+              <p className="font-mono text-sm text-gray-600 bg-white px-3 py-2 rounded border">
                 {form.email}
               </p>
             </div>
@@ -160,7 +161,7 @@ const handleInputChange = (field, value) => {
             </Link>
             
             <Link
-              href="/"
+              href="/login"
               className="block w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-xl transition duration-300 text-center"
             >
               Back to Login
@@ -243,7 +244,7 @@ const handleInputChange = (field, value) => {
               type="text"
               value={form.full_name}
               onChange={(e) => handleInputChange('full_name', e.target.value)}
-              error={touched.username ? fieldErrors.username : null}
+              error={touched.full_name ? fieldErrors.full_name : null}
               placeholder="Choose a friendly full name"
               helperText="Full name can only contain letters, spaces, hyphens, and apostrophes"
               required
@@ -255,16 +256,60 @@ const handleInputChange = (field, value) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.3 }}
           >
-            <AuthInput
-              label="Password"
-              type="password"
-              value={form.password}
-              onChange={(e) => handleInputChange('password', e.target.value)}
-              error={touched.password ? fieldErrors.password : null}
-              placeholder="Create a strong password"
-              helperText="Min 8 chars with uppercase, lowercase, and number"
-              required
-            />
+            {/* Password field with toggle */}
+            <div className="mb-4">
+              <label className="block text-sm font-semibold text-gray-600 mb-1">
+                Password
+                <span className="text-red-500 ml-1">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={form.password}
+                  onChange={(e) => handleInputChange('password', e.target.value)}
+                  className={`w-full px-4 py-2 pr-12 text-gray-900 rounded-xl border transition-colors duration-200 focus:outline-none focus:ring-2 ${
+                    touched.password && fieldErrors.password
+                      ? 'border-red-300 focus:ring-red-500 bg-red-50'
+                      : 'border-gray-300 focus:ring-green-500 hover:border-gray-400 bg-white hover:bg-gray-50'
+                  }`}
+                  placeholder="Create a strong password"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                >
+                  {showPassword ? (
+                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"></path>
+                    </svg>
+                  ) : (
+                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    </svg>
+                  )}
+                </button>
+              </div>
+              
+              {/* Helper text */}
+              {!touched.password || !fieldErrors.password ? (
+                <p className="text-xs text-gray-500 mt-1">
+                  Min 8 chars with uppercase, lowercase, and number
+                </p>
+              ) : null}
+              
+              {/* Error message */}
+              {touched.password && fieldErrors.password && (
+                <p className="text-xs text-red-600 mt-1 flex items-center">
+                  <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  {fieldErrors.password}
+                </p>
+              )}
+            </div>
           </motion.div>
           
           <motion.div
@@ -296,7 +341,7 @@ const handleInputChange = (field, value) => {
               <select
                 value={form.role}
                 onChange={(e) => handleInputChange('role', e.target.value)}
-                className="w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 hover:border-gray-400 transition-colors duration-200"
+                className="w-full px-4 py-2 text-gray-900 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 hover:border-gray-400 transition-colors duration-200"
               >
                 <option value="pet_owner">Pet User</option>
                 <option value="veterinarian">Veterinarian</option>
